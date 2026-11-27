@@ -33,7 +33,7 @@ macOS requires this permission for every app that adds a virtual device, even on
 - runs in the App Sandbox, without network or file access
 - contains no code that posts input, reads other apps or uses the Accessibility API
 
-We plan to ask Apple for an entitlement that would make this permission unnecessary.
+**Apple is currently reviewing the request for an `com.apple.developer.usb.host-controller-interface` entitlement for Native Passkey that would make this permission unnecessary.** Follow for updates.
 
 </details>
 
@@ -60,7 +60,7 @@ scripts/fuzz.sh ctap 60 # needs a swift.org toolchain
 
 ## Privacy
 
-Native Passkey does not collect any data. Contact: legal@hloth.dev.
+Native Passkey does not collect any data.
 
 ## License
 

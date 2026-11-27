@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
 	name: "PasskeyCore",
-	platforms: [.macOS("27.0")],
+	platforms: [.macOS("15.0")],
 	products: [
 		.library(name: "PasskeyCore", targets: ["PasskeyCore"]),
 	],

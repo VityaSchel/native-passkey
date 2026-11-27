@@ -21,9 +21,19 @@ struct SearchBar: View {
 		}
 		.padding(.horizontal, 12)
 		.padding(.vertical, 7)
-		.glassEffect(.regular, in: .capsule)
+		.modifier(CapsuleBackground())
 		.padding(.horizontal, 12)
 		.padding(.vertical, 6)
+	}
+}
+
+private struct CapsuleBackground: ViewModifier {
+	func body(content: Content) -> some View {
+		if #available(macOS 26, *) {
+			content.glassEffect(.regular, in: .capsule)
+		} else {
+			content.background(.regularMaterial, in: .capsule)
+		}
 	}
 }
 

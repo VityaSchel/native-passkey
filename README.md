@@ -1,6 +1,6 @@
 # Native Passkey
 
-**A native security key manager for macOS.** Secured by the Secure Enclave, protected with Touch ID, Apple Watch or your login password. Compatible with all browsers, including Librewolf.
+**A native security key manager for macOS.** Secured by the Secure Enclave, protected with Touch ID, Apple Watch or your login password. Compatible with all browsers, including LibreWolf.
 
 <img src="./docs/native-passkey-light.avif#gh-light-mode-only" width="800" />
 <img src="./docs/native-passkey-dark.avif#gh-dark-mode-only" width="800" />
@@ -19,13 +19,13 @@
 Requires macOS 15 or later on Apple silicon with the Secure Enclave.
 
 > [!TIP]
-> Firefox and Zen show the macOS own passkey sheet first. To skip it, set `security.webauthn.enable_macos_passkeys` to `false` in `about:config` and restart the browser
+> Firefox and Zen show the macOS's own passkey sheet first. To skip it, set `security.webauthn.enable_macos_passkeys` to `false` in `about:config` and restart the browser
 
 > [!WARNING]
 > Private keys never leave this Mac's Secure Enclave. There is no export, backup or sync, so keep another way to sign in.
 
 <details>
-<summary>Why it needs "Device Control and Data Access"</summary>
+<summary>Why it needs "Device Control and Data Access" ("Accessibility" before macOS 27)</summary>
 
 macOS requires this permission for every app that adds a virtual device, even one that can't type or click. It also lets an app control your Mac, which is far more than a security key needs. Native Passkey:
 

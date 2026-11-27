@@ -69,9 +69,10 @@ struct CTAPHIDTests {
 		#expect(timing.messageTimeout == .milliseconds(500))
 	}
 
-	@Test func rejectsInitWithWrongLength() async {
+	@Test(arguments: [7, 9, 17])
+	func rejectsInitWithWrongLength(length: Int) async {
 		let device = TestDevice(handler: ScriptedHandler())
-		await device.send(initializationPacket(channel: CTAPHID.broadcastChannel, command: 0x86, length: 7, data: [1, 2, 3, 4, 5, 6, 7]))
+		await device.send(initializationPacket(channel: CTAPHID.broadcastChannel, command: 0x86, length: length, data: Array(1...UInt8(length))))
 		#expect(await device.response(on: CTAPHID.broadcastChannel)?.payload == [CTAPHID.ErrorCode.invalidLength.rawValue])
 	}
 

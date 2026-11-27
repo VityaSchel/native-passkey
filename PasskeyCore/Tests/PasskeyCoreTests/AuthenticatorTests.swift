@@ -249,6 +249,24 @@ struct AuthenticatorTests {
 		#expect(await store.stored.isEmpty)
 	}
 
+	@Test func asksAgainForARequestThatTimedOut() async throws {
+		let approval = MockApproval(.timeOut)
+		let authenticator = makeAuthenticator(approval)
+		#expect(try await authenticator.send(Requests.makeCredential()).status == StatusCode.userActionTimeout.rawValue)
+		#expect(try await authenticator.send(Requests.makeCredential()).status == StatusCode.userActionTimeout.rawValue)
+		#expect(approval.requests.count == 2)
+	}
+
+	@Test func acceptsRequestsAtTheLimits() async throws {
+		let authenticator = makeAuthenticator()
+		let longest = String(repeating: "a", count: 253)
+		let others = (1...15).map { [UInt8](repeating: $0, count: 32) }
+		let registration = try Registration(await authenticator.send(Requests.makeCredential(relyingParty: longest, excludeList: others + [[0x10]])))
+		let assertion = try await authenticator.send(Requests.getAssertion(relyingParty: longest, allowList: others + [registration.credentialID]))
+		#expect(assertion.status == 0x00)
+		#expect(try registration.signed(assertion))
+	}
+
 	@Test func timesOutWaitingForUser() async throws {
 		let authenticator = makeAuthenticator(MockApproval(.waitForCancellation), timing: .init(approvalTimeout: .milliseconds(50)))
 		#expect(try await authenticator.send(Requests.makeCredential()).status == StatusCode.userActionTimeout.rawValue)

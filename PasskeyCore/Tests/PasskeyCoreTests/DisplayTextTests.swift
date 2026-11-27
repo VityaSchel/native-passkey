@@ -137,7 +137,7 @@ struct DisplayTextTests {
 		"\u{4F8B}\u{1BC0}", "\u{4F8B}a", "\u{30A2}\u{AC00}", "\u{05D0}\u{05C3}\u{05D0}", "\u{0627}\u{06D4}\u{0627}", "\u{0915}\u{0970}",
 	]
 	private static let lettersAmongDigits = ["36\u{05E1}", "7\u{30FC}11", "24\u{30FC}7", "7\u{4E00}11", "1-\u{4E00}-1", "\u{4E00}1\u{30FC}111"]
-	private static let hiddenCharacters = ["a\u{202E}b", "a\u{2028}b", "a\u{0085}b", "a\u{200B}b", "ab\u{0301}\u{0301}\u{0301}\u{0301}\u{0301}"]
+	private static let hiddenCharacters = ["a\u{202E}b", "a\u{2028}b", "a\u{0085}b", "a\u{200B}b", "ab\u{0301}\u{0301}\u{0301}\u{0301}\u{0301}", "a\u{0600}b", "a\u{FFF9}b"]
 
 	@Test(arguments: lookalikeLetters + unregistrableLabels + lettersAmongDigits + hiddenCharacters)
 	func keepsPunycodeForUnsafeLabels(label: String) throws {
@@ -173,6 +173,7 @@ struct DisplayTextTests {
 		let mark = "\u{200E}"
 		#expect(DisplayText.relyingParty("xn--4dbrk0ce.xn--4dbc.com") == "\(mark)ישראל\(mark).\(mark)\(Punycode.decode("4dbc") ?? "")\(mark).\(mark)com\(mark)")
 		#expect(DisplayText.relyingParty("xn--0q0d.com") == "\(mark)\u{10EC2}\(mark).\(mark)com\(mark)")
+		#expect(DisplayText.relyingParty("xn--mgbh0fb.xn--kgbechtv") == "\(mark)\(Punycode.decode("mgbh0fb") ?? "")\(mark).\(mark)\(Punycode.decode("kgbechtv") ?? "")\(mark)")
 		#expect(!DisplayText.relyingParty("example.com").contains(mark))
 	}
 
@@ -196,6 +197,7 @@ struct DisplayTextTests {
 		("**bold** [link](https://evil)", "**bold** [link](https://evil)"),
 		("\u{E000}private\u{0000}", "private"),
 		("a\u{034F}b\u{FE0F}c\u{115F}d\u{3164}e\u{2800}f", "abcdef"),
+		("a\u{FFF9}b\u{0600}c\u{13430}d", "abcd"),
 		("स्त्री", "स्त्री"),
 		("राष्ट्रीय", "राष्ट्रीय"),
 		("\"a\" “b” „c‟ ＂d″", "'a' 'b' 'c' 'd'"),
@@ -213,6 +215,8 @@ struct DisplayTextTests {
 	}
 
 	@Test func capsAccountLengthAndCombiningMarks() {
+		#expect(DisplayText.maximumAccountLength == 48)
+		#expect(DisplayText.maximumRelyingPartyLength == 64)
 		let long = DisplayText.account(String(repeating: "w", count: 500))
 		#expect(long.count == DisplayText.maximumAccountLength)
 		#expect(long.hasSuffix("…"))

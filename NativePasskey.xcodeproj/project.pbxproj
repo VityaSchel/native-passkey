@@ -1,0 +1,488 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4E5000000000000000000102 /* PermissionCheck in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 4E5000000000000000000004 /* PermissionCheck */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		4E5000000000000000000101 /* PasskeyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4E5000000000000000000301 /* PasskeyCore */; };
+		4E5000000000000000000103 /* PasskeyCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4E5000000000000000000302 /* PasskeyCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4E5000000000000000000401 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4E5000000000000000000051 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4E5000000000000000000042;
+			remoteInfo = PermissionCheck;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4E5000000000000000000025 /* Embed Helpers */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				4E5000000000000000000102 /* PermissionCheck in Embed Helpers */,
+			);
+			name = "Embed Helpers";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000024 /* Copy LaunchAgents */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/LaunchAgents;
+			dstSubfolderSpec = 1;
+			files = (
+			);
+			name = "Copy LaunchAgents";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		4E5000000000000000000001 /* Native Passkey.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Native Passkey.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E5000000000000000000004 /* PermissionCheck */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = PermissionCheck; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E5000000000000000000005 /* NativePasskeyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NativePasskeyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E5000000000000000000003 /* PasskeyCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = PasskeyCore; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4E5000000000000000000013 /* Exceptions for "NativePasskey" folder in "NativePasskey" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Background/dev.hloth.nativepasskey.background.plist,
+			);
+			target = 4E5000000000000000000041 /* NativePasskey */;
+		};
+		4E5000000000000000000015 /* Exceptions for "NativePasskey" folder in "NativePasskeyTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				App/AppModel.swift,
+				App/AppSystem.swift,
+				App/Issue.swift,
+				App/SystemSettings.swift,
+				App/SystemStatus.swift,
+				Background/BackgroundActivity.swift,
+				VirtualKey/DeviceControlPermission.swift,
+			);
+			target = 4E5000000000000000000043 /* NativePasskeyTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		4E5000000000000000000012 /* Exceptions for "NativePasskey" folder in "Copy LaunchAgents" phase from "NativePasskey" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 4E5000000000000000000024 /* Copy LaunchAgents */;
+			membershipExceptions = (
+				Background/dev.hloth.nativepasskey.background.plist,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4E5000000000000000000011 /* NativePasskey */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4E5000000000000000000013 /* Exceptions for "NativePasskey" folder in "NativePasskey" target */,
+				4E5000000000000000000015 /* Exceptions for "NativePasskey" folder in "NativePasskeyTests" target */,
+				4E5000000000000000000012 /* Exceptions for "NativePasskey" folder in "Copy LaunchAgents" phase from "NativePasskey" target */,
+			);
+			path = NativePasskey;
+			sourceTree = "<group>";
+		};
+		4E5000000000000000000014 /* PermissionCheck */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PermissionCheck;
+			sourceTree = "<group>";
+		};
+		4E5000000000000000000016 /* NativePasskeyTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NativePasskeyTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4E5000000000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E5000000000000000000101 /* PasskeyCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000027 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E5000000000000000000103 /* PasskeyCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4E5000000000000000000031 = {
+			isa = PBXGroup;
+			children = (
+				4E5000000000000000000011 /* NativePasskey */,
+				4E5000000000000000000014 /* PermissionCheck */,
+				4E5000000000000000000016 /* NativePasskeyTests */,
+				4E5000000000000000000003 /* PasskeyCore */,
+				4E5000000000000000000032 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4E5000000000000000000032 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4E5000000000000000000001 /* Native Passkey.app */,
+				4E5000000000000000000004 /* PermissionCheck */,
+				4E5000000000000000000005 /* NativePasskeyTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4E5000000000000000000041 /* NativePasskey */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E5000000000000000000062 /* Build configuration list for PBXNativeTarget "NativePasskey" */;
+			buildPhases = (
+				4E5000000000000000000022 /* Sources */,
+				4E5000000000000000000021 /* Frameworks */,
+				4E5000000000000000000023 /* Resources */,
+				4E5000000000000000000024 /* Copy LaunchAgents */,
+				4E5000000000000000000025 /* Embed Helpers */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4E5000000000000000000402 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4E5000000000000000000011 /* NativePasskey */,
+			);
+			name = NativePasskey;
+			packageProductDependencies = (
+				4E5000000000000000000301 /* PasskeyCore */,
+			);
+			productName = NativePasskey;
+			productReference = 4E5000000000000000000001 /* Native Passkey.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4E5000000000000000000042 /* PermissionCheck */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E5000000000000000000063 /* Build configuration list for PBXNativeTarget "PermissionCheck" */;
+			buildPhases = (
+				4E5000000000000000000026 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4E5000000000000000000014 /* PermissionCheck */,
+			);
+			name = PermissionCheck;
+			productName = PermissionCheck;
+			productReference = 4E5000000000000000000004 /* PermissionCheck */;
+			productType = "com.apple.product-type.tool";
+		};
+		4E5000000000000000000043 /* NativePasskeyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E5000000000000000000064 /* Build configuration list for PBXNativeTarget "NativePasskeyTests" */;
+			buildPhases = (
+				4E5000000000000000000028 /* Sources */,
+				4E5000000000000000000027 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4E5000000000000000000016 /* NativePasskeyTests */,
+			);
+			name = NativePasskeyTests;
+			packageProductDependencies = (
+				4E5000000000000000000302 /* PasskeyCore */,
+			);
+			productName = NativePasskeyTests;
+			productReference = 4E5000000000000000000005 /* NativePasskeyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4E5000000000000000000051 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					4E5000000000000000000041 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					4E5000000000000000000042 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					4E5000000000000000000043 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 4E5000000000000000000061 /* Build configuration list for PBXProject "NativePasskey" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4E5000000000000000000031;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4E5000000000000000000201 /* XCLocalSwiftPackageReference "PasskeyCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4E5000000000000000000032 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4E5000000000000000000041 /* NativePasskey */,
+				4E5000000000000000000042 /* PermissionCheck */,
+				4E5000000000000000000043 /* NativePasskeyTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4E5000000000000000000023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4E5000000000000000000022 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000026 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E5000000000000000000028 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4E5000000000000000000402 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4E5000000000000000000042 /* PermissionCheck */;
+			targetProxy = 4E5000000000000000000401 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4E5000000000000000000071 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = L3W5ZXTBAF;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		4E5000000000000000000072 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = L3W5ZXTBAF;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		4E5000000000000000000073 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = NativePasskey/NativePasskey.entitlements;
+				CURRENT_PROJECT_VERSION = 3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Viktor Shchelochkov. MIT License.";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.hloth.nativepasskey;
+				PRODUCT_NAME = "Native Passkey";
+				PROVISIONING_PROFILE_SPECIFIER = "Native Passkey Development";
+			};
+			name = Debug;
+		};
+		4E5000000000000000000074 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = NativePasskey/NativePasskey.entitlements;
+				CURRENT_PROJECT_VERSION = 3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Viktor Shchelochkov. MIT License.";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.hloth.nativepasskey;
+				PRODUCT_NAME = "Native Passkey";
+				PROVISIONING_PROFILE_SPECIFIER = "Native Passkey Release";
+			};
+			name = Release;
+		};
+		4E5000000000000000000075 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PermissionCheck/PermissionCheck.entitlements;
+				PRODUCT_BUNDLE_IDENTIFIER = "dev.hloth.nativepasskey.permission-check";
+				PRODUCT_NAME = PermissionCheck;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		4E5000000000000000000076 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PermissionCheck/PermissionCheck.entitlements;
+				PRODUCT_BUNDLE_IDENTIFIER = "dev.hloth.nativepasskey.permission-check";
+				PRODUCT_NAME = PermissionCheck;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		4E5000000000000000000077 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.hloth.nativepasskey.tests;
+				PRODUCT_NAME = NativePasskeyTests;
+			};
+			name = Debug;
+		};
+		4E5000000000000000000078 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.hloth.nativepasskey.tests;
+				PRODUCT_NAME = NativePasskeyTests;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4E5000000000000000000061 /* Build configuration list for PBXProject "NativePasskey" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E5000000000000000000071 /* Debug */,
+				4E5000000000000000000072 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E5000000000000000000062 /* Build configuration list for PBXNativeTarget "NativePasskey" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E5000000000000000000073 /* Debug */,
+				4E5000000000000000000074 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E5000000000000000000063 /* Build configuration list for PBXNativeTarget "PermissionCheck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E5000000000000000000075 /* Debug */,
+				4E5000000000000000000076 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E5000000000000000000064 /* Build configuration list for PBXNativeTarget "NativePasskeyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E5000000000000000000077 /* Debug */,
+				4E5000000000000000000078 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		4E5000000000000000000201 /* XCLocalSwiftPackageReference "PasskeyCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PasskeyCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4E5000000000000000000301 /* PasskeyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PasskeyCore;
+		};
+		4E5000000000000000000302 /* PasskeyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PasskeyCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4E5000000000000000000051 /* Project object */;
+}

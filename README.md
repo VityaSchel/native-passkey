@@ -1,21 +1,27 @@
 # Native Passkey
 
-**A passkey manager for macOS.** Secured by the Secure Enclave, protected with Touch ID, Apple Watch or your login password. Works with Safari, Firefox, Zen, Chromium and LibreWolf. Tor Browser turns WebAuthn off.
+**A native security key manager for macOS.** Secured by the Secure Enclave, protected with Touch ID, Apple Watch or your login password. Compatible with all browsers, including Librewolf.
 
-- [Download zip](https://git.hloth.dev/hloth/native-passkey/releases) → drag to Applications → open
+<img src="./docs/native-passkey-light.avif#gh-light-mode-only" width="800" />
+<img src="./docs/native-passkey-dark.avif#gh-dark-mode-only" width="800" />
 
-Requires macOS 27 or later on Apple silicon.
-
-Firefox and Zen show the macOS passkey sheet first (More options → Use Security Key). To skip it, set `security.webauthn.enable_macos_passkeys` to `false` in `about:config` and restart the browser; passkeys stored by macOS, such as iCloud Keychain, are then unavailable in it.
-
-To update or uninstall, first turn Native Passkey off in System Settings → General → Login Items & Extensions → Background App Activity, and quit it if its window is open. Then replace the app, open it and turn it on again. To uninstall, delete your passkeys in the app first, then move it to the Trash.
+## Features
 
 - [Reproducible](./REPRODUCIBILITY.md), signed, notarized, free, libre and open source
 - Lightweight, hardened, extensively tested and auditable small codebase
 - Runs in the background after a one-time setup
 - No dependencies, fully native with Swift and Apple frameworks only
 
+## Download
+
+- [Download zip](https://git.hloth.dev/hloth/native-passkey/releases) → drag to Applications → open
+
+Requires macOS 15 or later on Apple silicon with the Secure Enclave.
+
 > [!TIP]
+> Firefox and Zen show the macOS own passkey sheet first. To skip it, set `security.webauthn.enable_macos_passkeys` to `false` in `about:config` and restart the browser
+
+> [!WARNING]
 > Private keys never leave this Mac's Secure Enclave. There is no export, backup or sync, so keep another way to sign in.
 
 <details>

@@ -7,12 +7,12 @@ Releases are built locally by the maintainer and not attested. To check one, reb
 Needs an Apple silicon Mac with Xcode 27.0 (27A266a), no certificate or Apple account.
 
 ```sh
-git verify-tag v1.0.0
-git checkout v1.0.0
+git verify-tag refs/tags/v1.0.0
+git checkout refs/tags/v1.0.0
 scripts/verify.sh /path/to/native-passkey-v1.0.0-macos.zip
 ```
 
-Tags are signed with the key 036F7D224297D873A4FCE9DA299E9A450132A28C. `verify.sh` rebuilds the commit and:
+Tags and the block in each release's notes are signed with the key 036F7D224297D873A4FCE9DA299E9A450132A28C (`gpg --verify`). The version, commit and SHA-256 that `verify.sh` prints must match that block. `verify.sh` rebuilds the commit and:
 
 1. requires the app and its helper to carry this build's identifiers and entitlements (plus the team's app ID), the hardened runtime and the default Developer ID requirement of the maintainer's team
 2. copies the published signatures, provisioning profile and notarization ticket onto the rebuild, without comparing the profile's and ticket's content

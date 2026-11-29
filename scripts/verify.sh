@@ -116,3 +116,5 @@ if [[ $assessment != *"source=Notarized Developer ID"* ]] || ! [[ $assessment =~
 	fail "the published app is not notarized under team $team_id: $assessment"
 fi
 echo "✓ the published zip is this build plus its own signature, notarized for ${BASH_REMATCH[1]}"
+echo "  version $(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$rebuilt/Contents/Info.plist"), commit $commit"
+echo "  SHA-256 $(shasum -a 256 "$work/published.zip" | cut -d ' ' -f 1)"

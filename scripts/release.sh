@@ -63,7 +63,7 @@ signing_identity() {
 }
 
 provisioning_profile() {
-	local profile decoded index kind
+	local profile decoded index kind count
 	for profile in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.provisionprofile; do
 		[ -f "$profile" ] || continue
 		decoded=$(security cms -D -i "$profile" 2>/dev/null) || continue
@@ -78,7 +78,9 @@ provisioning_profile() {
 			[ "$(field Entitlements.com\\.apple\\.application-identifier)" = "$team_id.$bundle" ] &&
 			[ "$(field Entitlements.com\\.apple\\.developer\\.hid\\.virtual\\.device)" = true ] &&
 			[[ "$(field ExpirationDate)" > "$(date -u +%Y-%m-%dT%H:%M:%SZ)" ]] || continue
-		for ((index = 0; index < $(field DeveloperCertificates); index++)); do
+		count=$(field DeveloperCertificates)
+		[[ $count =~ ^[0-9]+$ ]] || continue
+		for ((index = 0; index < count; index++)); do
 			if [ "$(field "DeveloperCertificates.$index" | base64 -D | shasum -a 1 | cut -d ' ' -f 1 | tr a-f A-F)" = "$1" ]; then
 				echo "$profile"
 				return

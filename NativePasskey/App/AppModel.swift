@@ -38,6 +38,8 @@ final class AppModel {
 	@ObservationIgnored private let logger = Logger(subsystem: "dev.hloth.nativepasskey", category: "App")
 	@ObservationIgnored private var permission: DeviceControlPermission
 	@ObservationIgnored private var stopRunningKey: (@Sendable () async -> Void)?
+	@ObservationIgnored private var keyGeneration = 0
+	@ObservationIgnored private var lastUnexpectedEnd: ContinuousClock.Instant?
 	@ObservationIgnored private var hasActivationFailed = false
 	@ObservationIgnored private var status: SystemStatus?
 	@ObservationIgnored private var isRefreshing = false
@@ -154,8 +156,12 @@ final class AppModel {
 	private func updateKey() async {
 		guard isKeyWanted else { return await stopKey() }
 		guard stopRunningKey == nil else { return }
+		keyGeneration += 1
+		let generation = keyGeneration
 		do {
-			stopRunningKey = try await system.startKey()
+			stopRunningKey = try await system.startKey { [weak self] in
+				Task { @MainActor in await self?.keyEnded(generation) }
+			}
 			hasActivationFailed = false
 			if !isKeyWanted {
 				await stopKey()
@@ -168,11 +174,27 @@ final class AppModel {
 		}
 	}
 
+	private func keyEnded(_ generation: Int) async {
+		guard generation == keyGeneration, stopRunningKey != nil else { return }
+		logger.error("The virtual security key ended unexpectedly")
+		let endsRepeatedly = lastUnexpectedEnd.map { .now - $0 < Self.restartWindow } ?? false
+		lastUnexpectedEnd = .now
+		await stopKey()
+		if endsRepeatedly {
+			hasActivationFailed = true
+			updateIssues(announcing: true)
+		} else {
+			await refresh()
+		}
+	}
+
 	private func stopKey() async {
 		let stop = stopRunningKey
 		stopRunningKey = nil
 		await stop?()
 	}
+
+	private static let restartWindow = Duration.seconds(60)
 
 	private func requestPermission() async {
 		if permission != .denied, await system.requestPermission() != nil { return }

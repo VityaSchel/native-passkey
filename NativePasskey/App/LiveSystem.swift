@@ -30,8 +30,8 @@ final class LiveSystem: AppSystem {
 		await .current()
 	}
 
-	func startKey() async throws -> @Sendable () async -> Void {
-		try await VirtualKey(handler: Authenticator(store: store, approval: approval)).stop
+	func startKey(ended: @escaping @Sendable () -> Void) async throws -> @Sendable () async -> Void {
+		try await VirtualKey(handler: Authenticator(store: store, approval: approval), ended: ended).stop
 	}
 
 	func credentials() async throws -> [Credential] {

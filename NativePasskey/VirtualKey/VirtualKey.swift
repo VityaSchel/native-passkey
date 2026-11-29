@@ -3,6 +3,7 @@ import Foundation
 import IOKit
 import os
 import PasskeyCore
+import Synchronization
 
 final class VirtualKey: Sendable {
 	enum StartError: Error {
@@ -22,8 +23,9 @@ final class VirtualKey: Sendable {
 
 	private let device: HIDVirtualDevice
 	private let server: CTAPHIDServer
+	private let termination: TerminationObserver?
 
-	init(handler: any CTAPHIDHandler) async throws {
+	init(handler: any CTAPHIDHandler, ended: @escaping @Sendable () -> Void) async throws {
 		let properties = HIDVirtualDevice.Properties(descriptor: Self.reportDescriptor, vendorID: 0, productID: 0, product: "Security Key")
 		guard let device = HIDVirtualDevice(properties: properties) else { throw StartError.deviceUnavailable }
 		let deviceID = device.deviceReference.deviceID
@@ -37,10 +39,15 @@ final class VirtualKey: Sendable {
 		await device.activate(delegate: Delegate(server: server))
 		self.device = device
 		self.server = server
+		termination = TerminationObserver(deviceID: deviceID, ended: ended)
+		if termination == nil {
+			Self.logger.error("Watching the virtual security key for its end failed")
+		}
 		Self.logger.notice("Virtual security key active")
 	}
 
 	func stop() async {
+		termination?.cancel()
 		await server.stop()
 		Self.logger.notice("Virtual security key stopped")
 	}
@@ -63,6 +70,61 @@ final class VirtualKey: Sendable {
 			identifiers.insert(identifier)
 		}
 		return IOIteratorIsValid(iterator) != 0 ? identifiers : nil
+	}
+
+	private final class TerminationObserver: Sendable {
+		private struct Registration: @unchecked Sendable {
+			let port: IONotificationPortRef
+			let notification: io_object_t
+		}
+
+		private static let serviceIsTerminated: UInt32 = 0xE000_0010
+
+		private let queue = DispatchQueue(label: "dev.hloth.nativepasskey.termination")
+		private let registration = Mutex<Registration?>(nil)
+		private let ended: @Sendable () -> Void
+
+		init?(deviceID: UInt64, ended: @escaping @Sendable () -> Void) {
+			self.ended = ended
+			let service = IOServiceGetMatchingService(kIOMainPortDefault, IORegistryEntryIDMatching(deviceID))
+			guard service != IO_OBJECT_NULL else { return nil }
+			defer { IOObjectRelease(service) }
+			guard let port = IONotificationPortCreate(kIOMainPortDefault) else { return nil }
+			IONotificationPortSetDispatchQueue(port, queue)
+			let context = Unmanaged.passRetained(self)
+			var notification = io_object_t()
+			let result = IOServiceAddInterestNotification(port, service, kIOGeneralInterest, { context, _, message, _ in
+				guard message == TerminationObserver.serviceIsTerminated, let context else { return }
+				Unmanaged<TerminationObserver>.fromOpaque(context).takeUnretainedValue().terminated()
+			}, context.toOpaque(), &notification)
+			guard result == KERN_SUCCESS else {
+				IONotificationPortDestroy(port)
+				context.release()
+				return nil
+			}
+			registration.withLock { $0 = Registration(port: port, notification: notification) }
+		}
+
+		func cancel() {
+			_ = end()
+		}
+
+		private func terminated() {
+			if end() {
+				ended()
+			}
+		}
+
+		private func end() -> Bool {
+			guard let current = registration.withLock({ current in defer { current = nil }; return current }) else { return false }
+			let context = Unmanaged.passUnretained(self)
+			queue.async {
+				IOObjectRelease(current.notification)
+				IONotificationPortDestroy(current.port)
+				context.release()
+			}
+			return true
+		}
 	}
 
 	private struct Delegate: HIDVirtualDeviceDelegate {

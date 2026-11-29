@@ -24,6 +24,7 @@ final class FakeSystem: AppSystem {
 	private(set) var requests = 0
 	private(set) var registrations = 0
 	private(set) var opened: [SystemSettings] = []
+	private(set) var keyEnds: [@Sendable () -> Void] = []
 
 	func permission() async -> DeviceControlPermission? {
 		answers.count > 1 ? answers.removeFirst() : answers.first ?? permissionAtLaunch
@@ -39,11 +40,12 @@ final class FakeSystem: AppSystem {
 		SystemStatus(isTouchIDUnusable: isTouchIDUnusable, isBackgroundAllowed: isBackgroundAllowed)
 	}
 
-	func startKey() async throws -> @Sendable () async -> Void {
+	func startKey(ended: @escaping @Sendable () -> Void) async throws -> @Sendable () async -> Void {
 		startedKeys += 1
 		await duringStart()
 		guard !failsToStart else { throw Failure() }
 		runningKeys += 1
+		keyEnds.append(ended)
 		return { await self.keyDidStop() }
 	}
 

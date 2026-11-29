@@ -112,7 +112,38 @@ struct AppModelTests {
 		#expect(model.issues == [.permission])
 	}
 
-	@Test func startsOnlyOneKey() async {
+	@Test func restartsAKeyThatEndedUnexpectedly() async {
+		let model = await startedModel()
+		system.keyEnds[0]()
+		#expect(await eventually { system.startedKeys == 2 })
+		#expect(system.runningKeys == 1)
+		#expect(model.issues.isEmpty)
+		#expect(presented.issues.isEmpty)
+	}
+
+	@Test func reportsAKeyThatKeepsEnding() async {
+		let model = await startedModel()
+		system.keyEnds[0]()
+		#expect(await eventually { system.startedKeys == 2 })
+		system.keyEnds[1]()
+		#expect(await eventually { model.issues == [.virtualKey] })
+		#expect(system.startedKeys == 2)
+		#expect(system.runningKeys == 0)
+		#expect(presented.issues == [.virtualKey])
+	}
+
+	@Test func ignoresTheEndOfAKeyItReplaced() async {
+		let model = await startedModel()
+		system.answers = [.denied]
+		await model.refresh()
+		system.answers = [.granted]
+		await model.refresh()
+		system.keyEnds[0]()
+		#expect(await !eventually { system.startedKeys == 3 })
+		#expect(system.runningKeys == 1)
+	}
+
+		@Test func startsOnlyOneKey() async {
 		let model = await startedModel()
 		await model.refresh()
 		await model.refresh()
@@ -266,6 +297,14 @@ struct AppModelTests {
 		while model.passkeys.hasFailed {
 			await Task.yield()
 		}
+	}
+
+	private func eventually(_ condition: () -> Bool) async -> Bool {
+		for _ in 0..<200 {
+			if condition() { return true }
+			await Task.yield()
+		}
+		return condition()
 	}
 }
 

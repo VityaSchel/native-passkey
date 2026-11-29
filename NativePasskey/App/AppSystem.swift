@@ -10,7 +10,7 @@ protocol AppSystem: AnyObject {
 	func permission() async -> DeviceControlPermission?
 	func requestPermission() async -> DeviceControlPermission?
 	func status() async -> SystemStatus
-	func startKey() async throws -> @Sendable () async -> Void
+	func startKey(ended: @escaping @Sendable () -> Void) async throws -> @Sendable () async -> Void
 	func credentials() async throws -> [Credential]
 	func delete(_ credentials: [Credential]) async throws
 	func registerBackgroundActivity() throws

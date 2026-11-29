@@ -182,7 +182,7 @@ public actor CTAPHIDServer {
 		let signal = KeepaliveSignal()
 		let work = Task { [handler, unwinding] in
 			await unwinding?.value
-			let response = await handler.handle(message.payload, keepalive: signal)
+			let response = Task.isCancelled ? [StatusCode.keepaliveCancel.rawValue] : await handler.handle(message.payload, keepalive: signal)
 			self.complete(message.id, response: response)
 		}
 		let keepalive = Task {

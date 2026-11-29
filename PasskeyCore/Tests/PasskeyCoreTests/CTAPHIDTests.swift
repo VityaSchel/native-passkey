@@ -402,6 +402,25 @@ struct CTAPHIDTests {
 		withExtendedLifetime(server) {}
 	}
 
+	@Test func handlesNoAbortedRequestThatWaitedForItsTurn() async throws {
+		let handler = GatedHandler()
+		let device = TestDevice(handler: handler)
+		let channel = try #require(await device.allocateChannel())
+		await device.send(channel: channel, command: .cbor, payload: [0x02])
+		#expect(await eventually { await handler.requests == [[0x02]] })
+		for _ in 0..<100 {
+			await device.send(channel: channel, command: .initialize, payload: [1, 2, 3, 4, 5, 6, 7, 8])
+			await device.send(channel: channel, command: .cbor, payload: [0x03])
+		}
+		await device.send(channel: channel, command: .initialize, payload: [1, 2, 3, 4, 5, 6, 7, 8])
+		await device.send(channel: channel, command: .cbor, payload: [0x04])
+		await handler.release([0x02])
+		#expect(await eventually { await handler.requests == [[0x02], [0x04]] })
+		await handler.release([0x04])
+		#expect(await device.waitForMessage { $0.channel == channel && $0.payload == [0x00, 0x04] } != nil)
+		#expect(await handler.requests == [[0x02], [0x04]])
+	}
+
 	@Test func neverAnswersARequestWithTheResultOfAnAbortedOne() async throws {
 		let handler = GatedHandler()
 		let device = TestDevice(handler: handler)

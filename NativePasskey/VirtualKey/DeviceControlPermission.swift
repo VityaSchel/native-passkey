@@ -1,5 +1,6 @@
 import Foundation
 import IOKit.hidsystem
+import LightweightCodeRequirements
 
 enum DeviceControlPermission {
 	case granted
@@ -24,6 +25,11 @@ enum DeviceControlPermission {
 		let helper = Process()
 		helper.executableURL = Bundle.main.bundleURL.appending(path: "Contents/Helpers/PermissionCheck")
 		helper.arguments = requesting ? ["--request"] : []
+		guard let requirement = try? LaunchCodeRequirement.allOf(requirement: {
+			SigningIdentifier("dev.hloth.nativepasskey.permission-check")
+			TeamIdentifier("L3W5ZXTBAF")
+		}) else { return nil }
+		helper.launchRequirement = requirement
 		let status: Int32? = await withCheckedContinuation { continuation in
 			helper.terminationHandler = { process in
 				continuation.resume(returning: process.terminationReason == .exit ? process.terminationStatus : nil)

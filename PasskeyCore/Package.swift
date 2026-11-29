@@ -9,7 +9,7 @@ let package = Package(
 		.library(name: "PasskeyCore", targets: ["PasskeyCore"]),
 	],
 	targets: [
-		.target(name: "PasskeyCore"),
-		.testTarget(name: "PasskeyCoreTests", dependencies: ["PasskeyCore"], resources: [.copy("Corpus")]),
+		.target(name: "PasskeyCore", swiftSettings: [.treatAllWarnings(as: .error)]),
+		.testTarget(name: "PasskeyCoreTests", dependencies: ["PasskeyCore"], resources: [.copy("Corpus")], swiftSettings: [.treatAllWarnings(as: .error)]),
 	]
 )

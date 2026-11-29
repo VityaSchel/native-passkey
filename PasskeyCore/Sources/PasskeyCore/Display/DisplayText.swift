@@ -5,28 +5,50 @@ public enum DisplayText {
 	static let maximumRelyingPartyLength = 64
 	private static let maximumStackedMarks = 3
 	private static let blankSymbols: Set<Unicode.Scalar> = ["\u{2800}", "\u{FFFC}"]
-	private static let doubleQuotes: Set<Unicode.Scalar> = ["\"", "\u{201C}", "\u{201D}", "\u{201E}", "\u{201F}", "\u{2033}", "\u{FF02}"]
+	private static let quoteLookalikes: Set<Unicode.Scalar> = ["\u{2BA}", "\u{2EE}", "\u{5F4}", "\u{2033}", "\u{2034}", "\u{2036}", "\u{2037}", "\u{275D}", "\u{275E}", "\u{3003}", "\u{1F676}", "\u{1F677}", "\u{1F678}"]
 
 	static func account(userName: String, displayName: String) -> String? {
 		[userName, displayName].map(account).first { !$0.isEmpty }
 	}
 
 	static func account(_ value: String) -> String {
-		let scalars = plain(value).unicodeScalars.map { doubleQuotes.contains($0) ? "'" : $0 }
-		return truncatingTail(String(String.UnicodeScalarView(scalars)), limit: maximumAccountLength)
+		var unquoted = String.UnicodeScalarView()
+		for scalar in plain(value).unicodeScalars {
+			guard scalar.properties.isQuotationMark || quoteLookalikes.contains(scalar) else {
+				unquoted.append(scalar)
+				continue
+			}
+			if unquoted.last != "'" {
+				unquoted.append("'")
+			}
+		}
+		return truncatingTail(String(unquoted), limit: maximumAccountLength)
 	}
 
 	public static func relyingParty(_ value: String) -> String {
-		let labels = plain(value).lowercased().split(separator: ".", omittingEmptySubsequences: false)
+		guard plain(value).lowercased() == value else { return shown(escaped(value)) }
+		let labels = value.split(separator: ".", omittingEmptySubsequences: false)
 		let decoded = labels.map { $0.hasPrefix("xn--") ? internationalized($0.dropFirst(4)) : String($0) }
 		let topLevel = decoded.last ?? nil
 		let domain: String = if decoded.allSatisfy({ $0.map { isSafe($0, topLevel: topLevel) } ?? false }) {
 			decoded.compactMap(\.self).joined(separator: ".")
 		} else {
-			labels.map { label in label.isASCII ? String(label) : Punycode.encode(label).map { "xn--" + $0 } ?? "?" }.joined(separator: ".")
+			labels.map { label in label.isASCII ? escaped(label) : Punycode.encode(label).map { "xn--" + $0 } ?? "?" }.joined(separator: ".")
 		}
-		let shown = truncatingHead(domain.isEmpty ? "?" : domain, limit: maximumRelyingPartyLength)
-		return shown.unicodeScalars.contains(where: isRightToLeft) ? leftToRightLabels(shown) : shown
+		return shown(domain)
+	}
+
+	private static func shown(_ domain: String) -> String {
+		let truncated = truncatingHead(domain.isEmpty ? "?" : domain, limit: maximumRelyingPartyLength)
+		return truncated.unicodeScalars.contains(where: isRightToLeft) ? leftToRightLabels(truncated) : truncated
+	}
+
+	private static func escaped(_ text: some StringProtocol) -> String {
+		String(String.UnicodeScalarView(text.unicodeScalars.map { isASCIILabelScalar($0) || $0 == "." ? $0 : "?" }))
+	}
+
+	private static func isASCIILabelScalar(_ scalar: Unicode.Scalar) -> Bool {
+		("a"..."z").contains(scalar) || isDigit(scalar) || scalar == "-"
 	}
 
 	private static func plain(_ value: String) -> String {
@@ -83,7 +105,7 @@ public enum DisplayText {
 	}
 
 	private static func isSafe(_ label: String, topLevel: String?) -> Bool {
-		guard !label.isASCII else { return true }
+		guard !label.isASCII else { return label.unicodeScalars.allSatisfy(isASCIILabelScalar) }
 		guard isNormalized(label), label.unicodeScalars.allSatisfy(isDomainScalar) else { return false }
 		if matches(label, latin) {
 			return true

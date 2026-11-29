@@ -469,17 +469,17 @@ struct AuthenticatorTests {
 	@Test func sanitizesWhatTheUserIsShown() async throws {
 		let approval = MockApproval()
 		let authenticator = makeAuthenticator(approval)
-		let site = "EX\u{202E}AMPLE.com"
+		let site = "ex\u{202E}ample.com"
 		_ = try Registration(await authenticator.send(Requests.makeCredential(relyingParty: site, userName: "alice\u{202E}moc.evil\u{200B}\n\"x")))
 		_ = try await authenticator.send(Requests.getAssertion(relyingParty: site))
 		_ = try await authenticator.send(Requests.getAssertion(relyingParty: site, allowList: [[0x01]]))
 		_ = try await authenticator.send(Requests.getAssertion(relyingParty: site, allowList: [[0x01]], userPresence: false, userVerification: nil))
 		_ = try await authenticator.send(Requests.blink())
 		#expect(approval.requests == [
-			.register(site: "example.com", account: "alicemoc.evil 'x", isReplacement: false),
-			.signIn(site: "example.com", accounts: ["alicemoc.evil 'x"]),
-			.reportMissing(site: "example.com"),
-			.reportMissing(site: "example.com"),
+			.register(site: "ex?ample.com", account: "alicemoc.evil 'x", isReplacement: false),
+			.signIn(site: "ex?ample.com", accounts: ["alicemoc.evil 'x"]),
+			.reportMissing(site: "ex?ample.com"),
+			.reportMissing(site: "ex?ample.com"),
 		])
 	}
 

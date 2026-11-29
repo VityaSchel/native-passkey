@@ -7,14 +7,14 @@ Report vulnerabilities to hi@hloth.dev.
 | Asset | Protection |
 | --- | --- |
 | Private keys | Generated in the Secure Enclave (`WhenUnlockedThisDeviceOnly`), not exportable, not synced |
-| Each request | Touch ID, Apple Watch or login password, enforced by the keys' access control |
+| Each request | Touch ID, Apple Watch or login password; for signatures also enforced by the keys' access control |
 | Sites and account names | In the app's keychain group, readable while the Mac is unlocked, never logged |
 
 ## Threats
 
 **A website**
 - Can use only passkeys of its own domain: the browser enforces it, and each passkey is bound to the domain's hash.
-- Controls the account name and the domain shown in the dialog. Both are sanitized. A domain that mixes scripts or contains lookalikes of `.`, `/` or `:` is shown as punycode; similar letters of everyday alphabets, such as ı and i, are not.
+- Controls the account name and the domain shown in the dialog. Both are sanitized. A domain that mixes scripts or contains lookalikes of `.`, `/` or `:` is shown as punycode, and characters no domain contains appear as `?`; similar letters of everyday alphabets, such as ı and i, are not caught.
 - Registering the same account again replaces its passkey, and the dialog says so.
 
 **Another process running as you** talks to the key like a browser:

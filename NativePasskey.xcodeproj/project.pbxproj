@@ -395,6 +395,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PermissionCheck/PermissionCheck.entitlements;
+				OTHER_CODE_SIGN_FLAGS = "--identifier $(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.hloth.nativepasskey.permission-check";
 				PRODUCT_NAME = PermissionCheck;
 				SKIP_INSTALL = YES;
@@ -405,6 +406,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PermissionCheck/PermissionCheck.entitlements;
+				OTHER_CODE_SIGN_FLAGS = "--identifier $(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.hloth.nativepasskey.permission-check";
 				PRODUCT_NAME = PermissionCheck;
 				SKIP_INSTALL = YES;

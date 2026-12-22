@@ -105,17 +105,13 @@ final class VirtualKey: Sendable {
 			registration.withLock { $0 = Registration(port: port, notification: notification) }
 		}
 
-		func cancel() {
-			_ = end()
-		}
-
 		private func terminated() {
-			if end() {
+			if cancel() {
 				ended()
 			}
 		}
 
-		private func end() -> Bool {
+		@discardableResult func cancel() -> Bool {
 			guard let current = registration.withLock({ current in defer { current = nil }; return current }) else { return false }
 			let context = Unmanaged.passUnretained(self)
 			queue.async {

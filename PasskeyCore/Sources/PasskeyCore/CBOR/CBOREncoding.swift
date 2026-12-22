@@ -24,20 +24,13 @@ extension CBOR {
 			}
 		case let .map(entries):
 			Self.appendHeader(majorType: 5, argument: UInt64(entries.count), to: &output)
-			for (key, value) in entries.map({ ($0.key.encoded, $0.value) }).sorted(by: { Self.canonicallyPrecedes($0.0, $1.0) }) {
+			for (key, value) in entries.map({ ($0.key.encoded, $0.value) }).sorted(by: { $0.0.lexicographicallyPrecedes($1.0) }) {
 				output += key
 				value.encode(into: &output)
 			}
 		case let .bool(value):
 			output.append(value ? 0xF5 : 0xF4)
 		}
-	}
-
-	private static func canonicallyPrecedes(_ lhs: [UInt8], _ rhs: [UInt8]) -> Bool {
-		let (lhsMajorType, rhsMajorType) = (lhs[0] >> 5, rhs[0] >> 5)
-		if lhsMajorType != rhsMajorType { return lhsMajorType < rhsMajorType }
-		if lhs.count != rhs.count { return lhs.count < rhs.count }
-		return lhs.lexicographicallyPrecedes(rhs)
 	}
 
 	private static func appendHeader(majorType: UInt8, argument: UInt64, to output: inout [UInt8]) {

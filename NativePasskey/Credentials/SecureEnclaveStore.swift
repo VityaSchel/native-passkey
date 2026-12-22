@@ -46,7 +46,7 @@ actor SecureEnclaveStore: CredentialStore {
 			return publicKey
 		} catch {
 			do {
-				try Self.deleteItem(Self.keyQuery(tag: Data(credential.id)))
+				try Self.deleteItem(Self.keyQuery(credential))
 			} catch let cleanup {
 				logger.error("Removing the key of a failed registration failed: \(cleanup, privacy: .public)")
 			}
@@ -55,7 +55,7 @@ actor SecureEnclaveStore: CredentialStore {
 	}
 
 	func signature(for message: [UInt8], credential: Credential, verification: AuthenticationContext) throws -> [UInt8] {
-		var query = Self.keyQuery(tag: Data(credential.id))
+		var query = Self.keyQuery(credential)
 		query[kSecUseAuthenticationContext] = verification.context
 		query[kSecReturnRef] = true
 		var item: CFTypeRef?
@@ -85,7 +85,7 @@ actor SecureEnclaveStore: CredentialStore {
 	}
 
 	private func deleteItems(of credential: Credential) throws {
-		try Self.deleteItem(Self.keyQuery(tag: Data(credential.id)))
+		try Self.deleteItem(Self.keyQuery(credential))
 		do {
 			try Self.deleteItem(Self.recordQuery(credential))
 		} catch {
@@ -165,14 +165,14 @@ actor SecureEnclaveStore: CredentialStore {
 		guard status == errSecSuccess || status == errSecItemNotFound else { throw StoreError.keychain(status) }
 	}
 
-	private static func keyQuery(tag: Data? = nil) -> [CFString: Any] {
+	private static func keyQuery(_ credential: Credential? = nil) -> [CFString: Any] {
 		var query: [CFString: Any] = [
 			kSecClass: kSecClassKey,
 			kSecAttrKeyType: kSecAttrKeyTypeECSECPrimeRandom,
 			kSecAttrTokenID: kSecAttrTokenIDSecureEnclave,
 			kSecUseDataProtectionKeychain: true,
 		]
-		query[kSecAttrApplicationTag] = tag
+		query[kSecAttrApplicationTag] = credential.map { Data($0.id) }
 		return query
 	}
 

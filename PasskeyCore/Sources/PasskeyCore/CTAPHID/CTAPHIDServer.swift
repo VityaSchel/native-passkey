@@ -97,7 +97,7 @@ public actor CTAPHIDServer {
 		let channel = UInt32(bigEndianBytes: report[0..<4])
 		guard !isSaturated || report[4] == CTAPHID.Command.cancel.rawValue | 0x80 else { return }
 		if report[4] & 0x80 != 0 {
-			receiveInitialization(channel: channel, command: report[4] & 0x7F, length: Int(report[5]) << 8 | Int(report[6]), data: report[7...])
+			receiveInitialization(channel: channel, command: report[4] & 0x7F, length: Int(bigEndianBytes: report[5...6]), data: report[7...])
 		} else {
 			receiveContinuation(channel: channel, sequence: report[4], data: report[5...])
 		}

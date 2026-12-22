@@ -261,7 +261,7 @@ struct AuthenticatorTests {
 		let authenticator = makeAuthenticator()
 		let longest = String(repeating: "a", count: 253)
 		let others = (1...15).map { [UInt8](repeating: $0, count: 32) }
-		let registration = try Registration(await authenticator.send(Requests.makeCredential(relyingParty: longest, excludeList: others + [[0x10]])))
+		let registration = try Registration(await authenticator.send(Requests.makeCredential(relyingParty: longest, userHandle: [UInt8](repeating: 1, count: 64), excludeList: others + [[0x10]])))
 		let assertion = try await authenticator.send(Requests.getAssertion(relyingParty: longest, allowList: others + [registration.credentialID]))
 		#expect(assertion.status == 0x00)
 		#expect(try registration.signed(assertion))
@@ -409,6 +409,7 @@ struct AuthenticatorTests {
 		([2: nil], .missingParameter),
 		([2: ["name": "Example"]], .missingParameter),
 		([2: ["id": ""]], .invalidLength),
+		([2: ["id": "example.com", "name": 1]], .cborUnexpectedType),
 		([2: ["id": .text(String(repeating: "a", count: 254))]], .invalidLength),
 		([3: ["name": "alice"]], .missingParameter),
 		([3: ["id": .bytes([UInt8](repeating: 1, count: 65))]], .invalidLength),
@@ -441,6 +442,10 @@ struct AuthenticatorTests {
 		([2: .bytes([0])], .invalidLength),
 		([3: "list"], .cborUnexpectedType),
 		([3: [["type": "public-key"]]], .missingParameter),
+		([3: [1]], .cborUnexpectedType),
+		([3: [["id": 5, "type": "public-key"]]], .cborUnexpectedType),
+		([3: [["id": .bytes([1]), "type": "public-key", "transports": "usb"]]], .cborUnexpectedType),
+		([4: "extensions"], .cborUnexpectedType),
 		([5: ["rk": true]], .unsupportedOption),
 		([5: ["up": 1]], .cborUnexpectedType),
 		([6: .bytes([1])], .missingParameter),

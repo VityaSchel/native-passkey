@@ -40,7 +40,7 @@ struct SystemDialogApproval: Approval {
 	private static let safeInvalidationDelay = Duration.milliseconds(300)
 	private static let lostReplyDelay = Duration.seconds(2)
 	private static let logger = Logger(subsystem: "dev.hloth.nativepasskey", category: "Approval")
-	private static let signposter = OSSignposter(subsystem: "dev.hloth.nativepasskey", category: "Approval")
+	private static let signposter = OSSignposter(logger: logger)
 
 	func approve(_ request: ApprovalRequest) async -> ApprovalResult<AuthenticationContext> {
 		guard let prompt = await Self.pacing.begin() else { return .denied }

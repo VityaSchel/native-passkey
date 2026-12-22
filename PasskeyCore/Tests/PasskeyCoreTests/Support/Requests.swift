@@ -98,7 +98,7 @@ func makeAuthenticator(_ approval: MockApproval = MockApproval(), store: MockSto
 }
 
 extension Authenticator {
-	func send(_ request: [UInt8]) async throws -> PasskeyCoreTests.Response {
-		try PasskeyCoreTests.Response(await handle(request, keepalive: KeepaliveSignal()))
+	func send(_ request: [UInt8]) async throws -> Response {
+		try Response(await handle(request, keepalive: KeepaliveSignal()))
 	}
 }

@@ -50,7 +50,7 @@ final class PasskeyWindow: NSObject, NSWindowDelegate {
 		}
 	}
 
-	func confirmDeletion(of passkeys: [Passkey]) {
+	private func confirmDeletion(of passkeys: [Passkey]) {
 		guard !passkeys.isEmpty, window.attachedSheet == nil else { return }
 		let alert = NSAlert()
 		alert.alertStyle = .warning

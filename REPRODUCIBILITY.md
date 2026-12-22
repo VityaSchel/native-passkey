@@ -8,9 +8,9 @@ Needs an Apple silicon Mac with Xcode 27.0 (27A266a) and GnuPG, no certificate o
 
 ```sh
 curl https://git.hloth.dev/hloth.gpg | gpg --import
-git verify-tag refs/tags/v1.0.1
-git checkout refs/tags/v1.0.1
-scripts/verify.sh /path/to/native-passkey-v1.0.1-macos.zip
+git verify-tag refs/tags/v1.0.2
+git checkout refs/tags/v1.0.2
+scripts/verify.sh /path/to/native-passkey-v1.0.2-macos.zip
 ```
 
 Tags and the block in each release's notes are signed with the key 036F7D224297D873A4FCE9DA299E9A450132A28C (`gpg --verify`). The version, commit and SHA-256 that `verify.sh` prints must match that block. `verify.sh` rebuilds the commit and:

@@ -35,12 +35,14 @@ final class AppModel {
 	@ObservationIgnored var issuesDidChange: ([Issue]) -> Void = { _ in }
 	@ObservationIgnored var problemDidAppear: (Issue) -> Void = { _ in }
 	@ObservationIgnored private let system: any AppSystem
+	@ObservationIgnored private let restartWindow: Duration
 	@ObservationIgnored private let logger = Logger(subsystem: "dev.hloth.nativepasskey", category: "App")
 	@ObservationIgnored private var permission: DeviceControlPermission
 	@ObservationIgnored private var stopRunningKey: (@Sendable () async -> Void)?
 	@ObservationIgnored private var keyGeneration = 0
 	@ObservationIgnored private var lastUnexpectedEnd: ContinuousClock.Instant?
 	@ObservationIgnored private var hasActivationFailed = false
+	@ObservationIgnored private var keepsEnding = false
 	@ObservationIgnored private var status: SystemStatus?
 	@ObservationIgnored private var isRefreshing = false
 	@ObservationIgnored private var needsRefresh = false
@@ -50,8 +52,9 @@ final class AppModel {
 
 	private var isKeyWanted: Bool { isSessionActive && permission == .granted }
 
-	init(system: any AppSystem) {
+	init(system: any AppSystem, restartWindow: Duration = .seconds(60)) {
 		self.system = system
+		self.restartWindow = restartWindow
 		permission = system.permissionAtLaunch
 	}
 
@@ -71,6 +74,7 @@ final class AppModel {
 		guard !isRefreshing else { return }
 		isRefreshing = true
 		defer { isRefreshing = false }
+		var announcing = announcing
 		while needsRefresh {
 			needsRefresh = false
 			if let checked = await system.permission() {
@@ -81,12 +85,13 @@ final class AppModel {
 			await updateKey()
 			status = await system.status()
 			updateIssues(announcing: announcing)
+			announcing = true
 		}
 	}
 
 	func sessionDidResignActive() async {
 		isSessionActive = false
-		await stopKey()
+		await updateKey()
 	}
 
 	func sessionDidBecomeActive() async {
@@ -117,7 +122,7 @@ final class AppModel {
 		switch issue {
 		case .setUp: await setUp()
 		case .permission: await requestPermission()
-		case .virtualKey: break
+		case .virtualKey: keepsEnding = false
 		case .touchID: system.open(.touchID)
 		case .background: await allowBackgroundActivity()
 		}
@@ -154,8 +159,11 @@ final class AppModel {
 	}
 
 	private func updateKey() async {
-		guard isKeyWanted else { return await stopKey() }
-		guard stopRunningKey == nil else { return }
+		guard isKeyWanted else {
+			keepsEnding = false
+			return await stopKey()
+		}
+		guard stopRunningKey == nil, !keepsEnding else { return }
 		keyGeneration += 1
 		let generation = keyGeneration
 		do {
@@ -177,10 +185,10 @@ final class AppModel {
 	private func keyEnded(_ generation: Int) async {
 		guard generation == keyGeneration, stopRunningKey != nil else { return }
 		logger.error("The virtual security key ended unexpectedly")
-		let endsRepeatedly = lastUnexpectedEnd.map { .now - $0 < Self.restartWindow } ?? false
+		keepsEnding = lastUnexpectedEnd.map { .now - $0 < restartWindow } ?? false
 		lastUnexpectedEnd = .now
 		await stopKey()
-		if endsRepeatedly {
+		if keepsEnding {
 			hasActivationFailed = true
 			updateIssues(announcing: true)
 		} else {
@@ -193,8 +201,6 @@ final class AppModel {
 		stopRunningKey = nil
 		await stop?()
 	}
-
-	private static let restartWindow = Duration.seconds(60)
 
 	private func requestPermission() async {
 		if permission != .denied, await system.requestPermission() != nil { return }

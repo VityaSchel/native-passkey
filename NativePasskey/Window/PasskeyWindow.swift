@@ -27,7 +27,8 @@ final class PasskeyWindow: NSObject, NSWindowDelegate {
 	}
 
 	func explain(_ issue: Issue) {
-		guard explanation == nil else { return }
+		guard explanation?.issue != issue else { return }
+		closeExplanation(unlessIn: [issue])
 		let alert = NSAlert()
 		alert.messageText = issue.title
 		alert.informativeText = issue.explanation

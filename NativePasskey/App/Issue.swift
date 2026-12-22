@@ -35,7 +35,7 @@ enum Issue: CaseIterable {
 		switch self {
 		case .setUp: String(localized: "Native Passkey adds a virtual security key to your Mac. For that, it:\n\n• starts when you log in and keeps running in the background\n• needs “\(Self.permissionPane)”, which macOS requires for every app that adds a virtual device, even one that can't type or click\n\nYou can change both at any time in System Settings.")
 		case .permission: String(localized: "macOS requires this permission for every app that adds a virtual device, even one that can't type or click. Native Passkey uses it only to appear as a security key.\n\nTurn on Native Passkey in System Settings, under Privacy & Security, \(Self.permissionPane).")
-		case .virtualKey: String(localized: "macOS couldn't create the virtual security key, so passkeys don't work right now. Check that Native Passkey is still on in System Settings, under Privacy & Security, \(Self.permissionPane).")
+		case .virtualKey: String(localized: "macOS couldn't create the virtual security key or keep it running, so passkeys don't work right now. Check that Native Passkey is still on in System Settings, under Privacy & Security, \(Self.permissionPane).")
 		case .touchID: String(localized: "Passkeys ask for your login password instead. Touch ID needs a fingerprint and an open lid, and it locks after too many failed attempts until you enter your password.")
 		case .background: String(localized: "Passkeys stop working when you quit Native Passkey or restart your Mac. Background activity is off for Native Passkey. You can change it in System Settings, under \(Self.backgroundSetting).")
 		}

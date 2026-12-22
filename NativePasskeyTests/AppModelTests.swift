@@ -77,6 +77,15 @@ struct AppModelTests {
 		#expect(presented.issues.isEmpty)
 	}
 
+	@Test func presentsAPermissionLostDuringTheFirstCheckOfATakeover() async {
+		let model = makeModel()
+		system.answers = [.granted, .denied]
+		system.duringStart = { await model.refresh() }
+		await model.start(presentingExistingProblems: false)
+		#expect(model.issues == [.permission])
+		#expect(presented.issues == [.permission])
+	}
+
 	@Test func presentsAPermissionLostAfterATakeover() async {
 		let model = makeModel()
 		await model.start(presentingExistingProblems: false)
@@ -130,6 +139,42 @@ struct AppModelTests {
 		#expect(system.startedKeys == 2)
 		#expect(system.runningKeys == 0)
 		#expect(presented.issues == [.virtualKey])
+	}
+
+	@Test func keepsAKeyThatKeepsEndingStoppedUntilItIsTriedAgain() async {
+		let model = await startedModel()
+		system.keyEnds[0]()
+		#expect(await eventually { system.startedKeys == 2 })
+		system.keyEnds[1]()
+		#expect(await eventually { model.issues == [.virtualKey] })
+		await model.refresh()
+		#expect(model.issues == [.virtualKey])
+		#expect(system.startedKeys == 2)
+		await model.resolve(.virtualKey)
+		#expect(model.issues.isEmpty)
+		#expect(system.runningKeys == 1)
+	}
+
+	@Test func startsAKeyThatKeptEndingWhenItsSessionReturns() async {
+		let model = await startedModel()
+		system.keyEnds[0]()
+		#expect(await eventually { system.startedKeys == 2 })
+		system.keyEnds[1]()
+		#expect(await eventually { model.issues == [.virtualKey] })
+		await model.sessionDidResignActive()
+		await model.sessionDidBecomeActive()
+		#expect(model.issues.isEmpty)
+		#expect(system.runningKeys == 1)
+	}
+
+	@Test func restartsAKeyThatEndsAgainLater() async {
+		let model = AppModel(system: system, restartWindow: .zero)
+		await model.start()
+		for end in 0..<2 {
+			system.keyEnds[end]()
+			#expect(await eventually { system.startedKeys == end + 2 })
+		}
+		#expect(model.issues.isEmpty)
 	}
 
 	@Test func ignoresTheEndOfAKeyItReplaced() async {

@@ -1,6 +1,6 @@
 # Reproducibility
 
-Releases are built locally by the maintainer and not attested. To check one, rebuild its tagged commit and compare the result with the published zip.
+Releases are reproduced and attested by [GitHub Actions](https://github.com/VityaSchel/native-passkey/attestations).
 
 ## Verifying a release
 

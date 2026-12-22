@@ -143,7 +143,7 @@ struct AppModelTests {
 		#expect(system.runningKeys == 1)
 	}
 
-		@Test func startsOnlyOneKey() async {
+	@Test func startsOnlyOneKey() async {
 		let model = await startedModel()
 		await model.refresh()
 		await model.refresh()
@@ -294,9 +294,7 @@ struct AppModelTests {
 		#expect(model.passkeys.hasFailed)
 		system.failsToLoad = false
 		system.passkeyChanged.yield()
-		while model.passkeys.hasFailed {
-			await Task.yield()
-		}
+		#expect(await eventually { !model.passkeys.hasFailed })
 	}
 
 	private func eventually(_ condition: () -> Bool) async -> Bool {

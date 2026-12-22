@@ -41,8 +41,8 @@ final class FakeSystem: AppSystem {
 	}
 
 	func startKey(ended: @escaping @Sendable () -> Void) async throws -> @Sendable () async -> Void {
-		startedKeys += 1
 		await duringStart()
+		startedKeys += 1
 		guard !failsToStart else { throw Failure() }
 		runningKeys += 1
 		keyEnds.append(ended)

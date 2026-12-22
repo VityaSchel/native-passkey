@@ -16,7 +16,7 @@
 
 - [Download zip](https://git.hloth.dev/hloth/native-passkey/releases) → drag to Applications → open
 
-Requires macOS 15 or later on Apple silicon with the Secure Enclave.
+Requires macOS 15 or later on Apple silicon, not in a virtual machine. Tested on macOS 27.
 
 To update or uninstall, first turn off Native Passkey in System Settings → General → Login Items & Extensions (→ Background App Activity on macOS 27) and quit it if its window is open. To update, replace the app, open it and turn it on again. To uninstall, delete your passkeys in the app before you turn it off, then move it to the Trash.
 

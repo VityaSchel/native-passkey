@@ -4,9 +4,10 @@ Releases are built locally by the maintainer and not attested. To check one, reb
 
 ## Verifying a release
 
-Needs an Apple silicon Mac with Xcode 27.0 (27A266a), no certificate or Apple account. If that Xcode isn't `/Applications/Xcode.app`, set `DEVELOPER_DIR` to its `Contents/Developer` folder.
+Needs an Apple silicon Mac with Xcode 27.0 (27A266a) and GnuPG, no certificate or Apple account. If that Xcode isn't `/Applications/Xcode.app`, set `DEVELOPER_DIR` to its `Contents/Developer` folder.
 
 ```sh
+curl https://git.hloth.dev/hloth.gpg | gpg --import
 git verify-tag refs/tags/v1.0.1
 git checkout refs/tags/v1.0.1
 scripts/verify.sh /path/to/native-passkey-v1.0.1-macos.zip

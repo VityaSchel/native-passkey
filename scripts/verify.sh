@@ -6,10 +6,9 @@ readonly root=/private/tmp/native-passkey-release
 readonly executables=("Contents/MacOS/Native Passkey" Contents/Helpers/PermissionCheck)
 readonly signature_files=(Contents/_CodeSignature/CodeResources Contents/CodeResources Contents/embedded.provisionprofile)
 readonly car="Contents/Resources/Assets.car"
-scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+scripts=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)/scripts
 team_id=$(sed -n 's/^readonly team_id=//p' "$scripts/release.sh")
 readonly scripts team_id
-readonly team_keys=(com.apple.application-identifier com.apple.developer.team-identifier)
 readonly zip=${1:?usage: scripts/verify.sh <release zip> [commit]}
 work=$(mktemp -d)
 readonly work
@@ -42,13 +41,8 @@ signed() {
 entitlements() { codesign -d --entitlements - --xml "$1" 2>/dev/null; }
 entitlements "$published" > "$work/published.entitlements" || fail "the published app is not signed"
 entitlements "$rebuilt" > "$work/rebuilt.entitlements"
-grant() { plutil -extract "$1" raw -o - "$work/published.entitlements" 2>/dev/null; }
-if [ "$(grant com\\.apple\\.application-identifier)" != "$team_id.$bundle" ] || [ "$(grant com\\.apple\\.developer\\.team-identifier)" != "$team_id" ]; then
-	fail "the published app is not entitled to team $team_id's application identifier for $bundle"
-fi
-for key in "${team_keys[@]}"; do
-	plutil -remove "${key//./\\.}" "$work/published.entitlements"
-done
+plutil -insert com\\.apple\\.application-identifier -string "$team_id.$bundle" "$work/rebuilt.entitlements"
+plutil -insert com\\.apple\\.developer\\.team-identifier -string "$team_id" "$work/rebuilt.entitlements"
 if ! signed "$published" "$bundle" || ! diff -q <(plutil -convert xml1 -o - "$work/published.entitlements") <(plutil -convert xml1 -o - "$work/rebuilt.entitlements") > /dev/null; then
 	fail "the published app is not signed by team $team_id with the hardened runtime and the entitlements of this build plus the team's"
 fi

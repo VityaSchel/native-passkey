@@ -7,7 +7,8 @@ readonly team_id=L3W5ZXTBAF
 readonly notary_profile=native-passkey
 readonly repository_url=https://git.hloth.dev/hloth/native-passkey
 readonly root=/private/tmp/native-passkey-release
-readonly repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
+repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
+readonly repo
 readonly developer_dir=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 readonly lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 rebuild=
@@ -22,6 +23,8 @@ fail() {
 	echo "$1" >&2
 	exit 1
 }
+
+[ $# -le 1 ] || fail "usage: scripts/release.sh [--app-store] [commit or tag]"
 
 if [ -z "$rebuild" ] && [ -n "$(git -C "$repo" status --porcelain)" ]; then
 	fail "commit or stash your changes first"
@@ -146,7 +149,6 @@ package() { "$repo/scripts/package.sh" "$app" "$epoch" "$zip"; }
 package
 
 if [ -n "$rebuild" ]; then
-	(cd "$root/out" && shasum -a 256 "$artifact")
 	echo "built $commit with Xcode $found into $root/out"
 	exit
 fi

@@ -4,12 +4,12 @@ Releases are built locally by the maintainer and not attested. To check one, reb
 
 ## Verifying a release
 
-Needs an Apple silicon Mac with Xcode 27.0 (27A266a), no certificate or Apple account.
+Needs an Apple silicon Mac with Xcode 27.0 (27A266a), no certificate or Apple account. If that Xcode isn't `/Applications/Xcode.app`, set `DEVELOPER_DIR` to its `Contents/Developer` folder.
 
 ```sh
-git verify-tag refs/tags/v1.0.0
-git checkout refs/tags/v1.0.0
-scripts/verify.sh /path/to/native-passkey-v1.0.0-macos.zip
+git verify-tag refs/tags/v1.0.1
+git checkout refs/tags/v1.0.1
+scripts/verify.sh /path/to/native-passkey-v1.0.1-macos.zip
 ```
 
 Tags and the block in each release's notes are signed with the key 036F7D224297D873A4FCE9DA299E9A450132A28C (`gpg --verify`). The version, commit and SHA-256 that `verify.sh` prints must match that block. `verify.sh` rebuilds the commit and:
@@ -34,11 +34,11 @@ Tags and the block in each release's notes are signed with the key 036F7D224297D
 | File modes | `755` for folders and executables, `644` otherwise |
 | Zip | sorted entries, no extra fields (`zip -X -y -9`) |
 
-The zip holds nothing about whoever built it, such as a user name, home path, host name or hardware ID; `release.sh` refuses to produce one that does. Only the copyright, the bundle ID, the repository link, the signature and the profile name the maintainer.
+The zip holds nothing about whoever built it, such as a user name, home path, host name or hardware ID; `release.sh` refuses to produce one that does. Only the copyright, the bundle ID, the team ID, the repository link, the signature and the profile name the maintainer.
 
 ## Building a release
 
-Needs a clean working tree, Xcode 27A266a, a Developer ID Application certificate in the keychain, a Developer ID provisioning profile with the HID virtual device capability downloaded in Xcode, and notarytool credentials saved as the keychain profile `native-passkey`.
+Needs a clean working tree, Xcode 27.0 (27A266a), a Developer ID Application certificate in the keychain, a Developer ID provisioning profile with the HID virtual device capability downloaded in Xcode, and notarytool credentials saved as the keychain profile `native-passkey`.
 
 ```sh
 scripts/release.sh [commit or tag]
@@ -48,5 +48,5 @@ It runs the tests, builds, scans for identifying data, signs, notarizes, staples
 
 ## Limits
 
-- `codesign`, `zip`, `ditto` and `assetutil` come with macOS and can't be pinned, so a macOS other than 27 may fail a correct release.
-- The scripts share `/private/tmp/native-passkey-release`, one run at a time. Remove a stale `/private/tmp/native-passkey-release.lock` with `rmdir`.
+- `codesign`, `zip`, `ditto` and `assetutil` come with macOS and can't be pinned, so `verify.sh` may reject a correct release on a macOS other than 27.
+- `release.sh` and `verify.sh` share `/private/tmp/native-passkey-release`, so run one at a time. Remove a stale `/private/tmp/native-passkey-release.lock` with `rmdir`.

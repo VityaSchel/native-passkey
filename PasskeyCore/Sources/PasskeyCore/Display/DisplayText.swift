@@ -5,7 +5,7 @@ public enum DisplayText {
 	static let maximumRelyingPartyLength = 64
 	private static let maximumStackedMarks = 3
 	private static let blankSymbols: Set<Unicode.Scalar> = ["\u{2800}", "\u{FFFC}"]
-	private static let quoteLookalikes: Set<Unicode.Scalar> = ["\u{2BA}", "\u{2EE}", "\u{5F4}", "\u{2033}", "\u{2034}", "\u{2036}", "\u{2037}", "\u{275D}", "\u{275E}", "\u{3003}", "\u{1F676}", "\u{1F677}", "\u{1F678}"]
+	static let quoteLookalikes: Set<Unicode.Scalar> = ["\u{2BA}", "\u{2DD}", "\u{2EE}", "\u{2F6}", "\u{5F4}", "\u{1CD3}", "\u{2033}", "\u{2034}", "\u{2036}", "\u{2037}", "\u{2057}", "\u{275D}", "\u{275E}", "\u{3003}", "\u{1F676}", "\u{1F677}", "\u{1F678}"]
 
 	static func account(userName: String, displayName: String) -> String? {
 		[userName, displayName].map(account).first { !$0.isEmpty }
@@ -33,7 +33,7 @@ public enum DisplayText {
 		let domain: String = if decoded.allSatisfy({ $0.map { isSafe($0, topLevel: topLevel) } ?? false }) {
 			decoded.compactMap(\.self).joined(separator: ".")
 		} else {
-			labels.map { label in label.isASCII ? escaped(label) : Punycode.encode(label).map { "xn--" + $0 } ?? "?" }.joined(separator: ".")
+			escaped(labels.map { label in label.isASCII ? String(label) : Punycode.encode(label).map { "xn--" + $0 } ?? "?" }.joined(separator: "."))
 		}
 		return shown(domain)
 	}

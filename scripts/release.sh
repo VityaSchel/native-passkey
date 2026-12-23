@@ -200,5 +200,7 @@ fi
 mkdir -p "$repo/releases"
 cp "$root/out/$artifact" "$repo/releases/"
 
-(cd "$root/out" && shasum -a 256 "$artifact")
-echo "built $commit with Xcode $found into $root/out"
+{
+	(cd "$root/out" && shasum -a 256 "$artifact")
+	echo "built $commit with Xcode $found"
+} | tee "$repo/releases/$artifact.txt"

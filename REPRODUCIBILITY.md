@@ -47,6 +47,8 @@ scripts/release.sh [commit or tag]
 
 It runs the tests, builds, scans for identifying data, signs, notarizes, staples and writes the zip to `releases/`. `--app-store` writes a Mac App Store `.pkg` instead, with Apple Distribution and Mac Installer Distribution certificates and a Mac App Store profile. Apple signs it again, so it can't be verified.
 
+Once the tag is pushed, `scripts/release-notes.sh <tag>` checks that `release.sh` made the zip from that tag, signs the zip's SHA-256 with GnuPG, takes the rebuild's link from GitHub with `gh`, and writes the part of the release notes below the changelog to `releases/`.
+
 ## Limits
 
 - `codesign`, `zip`, `ditto` and `assetutil` come with macOS and can't be pinned, so `verify.sh` may reject a correct release on a macOS other than 27.

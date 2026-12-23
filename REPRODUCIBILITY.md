@@ -19,7 +19,7 @@ Tags and the block in each release's notes are signed with the key 036F7D224297D
 2. copies the published signatures, provisioning profile and notarization ticket onto the rebuild, without comparing the profile's and ticket's content
 3. compares `Assets.car` by its renditions, ignoring the random file names `actool` writes into it and the bytes between renditions
 4. requires every other file, every mode and the zip itself to match byte for byte
-5. requires notarization under the maintainer's team
+5. requires notarization under the maintainer's team, with a valid ticket in the app
 
 ## Pinned inputs
 

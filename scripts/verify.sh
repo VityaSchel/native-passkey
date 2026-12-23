@@ -105,6 +105,7 @@ if ! diff <(listing "$work/published") <(listing "$work/rebuilt") || ! codesign 
 fi
 "$scripts/package.sh" "$rebuilt" "$epoch" "$work/repackaged.zip"
 cmp "$work/published.zip" "$work/repackaged.zip" || fail "the published zip holds more than this build, or another zip program wrote it"
+xcrun stapler validate -q "$published" > /dev/null || fail "the published app has no valid notarization ticket"
 assessment=$(spctl --assess -vv "$published" 2>&1) || true
 if [[ $assessment != *"source=Notarized Developer ID"* ]] || ! [[ $assessment =~ origin=(Developer\ ID\ Application:\ .*\($team_id\)) ]]; then
 	fail "the published app is not notarized under team $team_id: $assessment"

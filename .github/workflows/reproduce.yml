@@ -50,7 +50,7 @@ jobs:
           curl --fail --silent --show-error --proto '=https' "$SERVER/hloth.gpg" | gpg --batch --quiet --import
           git clone --quiet "$SERVER/$REPOSITORY.git" source
           signature=$(git -C source verify-tag --raw "refs/tags/$TAG" 2>&1) || true
-          grep -q "^\[GNUPG:\] VALIDSIG $KEY " <<< "$signature" || fail "$TAG is not signed with $KEY"
+          grep -q "^\[GNUPG:\] GOODSIG [0-9A-F]*${KEY: -16} " <<< "$signature" && grep -q "^\[GNUPG:\] VALIDSIG $KEY " <<< "$signature" || fail "$TAG is not signed with $KEY"
           git -C source cat-file tag "refs/tags/$TAG" | grep -qx "tag $TAG" || fail "the signed tag behind $TAG has another name"
           git -C source checkout --quiet "refs/tags/$TAG"
           commit=$(git -C source rev-parse HEAD)
@@ -65,7 +65,7 @@ jobs:
           curl --fail --silent --show-error --proto '=https' "$SERVER/api/v1/repos/$REPOSITORY/releases/tags/$TAG" |
             jq --raw-output .body | tr -d '\r' | sed -n '/^-----BEGIN PGP SIGNED MESSAGE-----$/,/^-----END PGP SIGNATURE-----$/p' > notes.asc
           signature=$(gpg --batch --status-fd 1 --output notes.txt --decrypt notes.asc 2> /dev/null) || true
-          grep -q "^\[GNUPG:\] VALIDSIG $KEY " <<< "$signature" || fail "the release notes are not signed with $KEY"
+          grep -q "^\[GNUPG:\] GOODSIG [0-9A-F]*${KEY: -16} " <<< "$signature" && grep -q "^\[GNUPG:\] VALIDSIG $KEY " <<< "$signature" || fail "the release notes are not signed with $KEY"
           sha256=$(shasum -a 256 "$ZIP" | cut -d ' ' -f 1)
           xcode=$(sed -n 's/^readonly xcode_build=//p' source/scripts/release.sh)
           grep -qx "$sha256  $ZIP" notes.txt || fail "the zip's SHA-256 differs from the signed release notes"

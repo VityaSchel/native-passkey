@@ -4,24 +4,20 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Published release to rebuild. Leave empty when running from its tag.
-        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: reproduce-${{ inputs.tag || github.ref_name }}
+  group: reproduce-${{ github.ref_name }}
 
 defaults:
   run:
     shell: bash
 
 env:
-  TAG: ${{ inputs.tag || github.ref_name }}
-  ZIP: native-passkey-${{ inputs.tag || github.ref_name }}-macos.zip
+  TAG: ${{ github.ref_name }}
+  ZIP: native-passkey-${{ github.ref_name }}-macos.zip
   SERVER: https://git.hloth.dev
   REPOSITORY: hloth/native-passkey
 
@@ -32,7 +28,7 @@ jobs:
     steps:
       - name: Wait until the release is published
         run: |
-          [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$TAG is not a release tag"; exit 1; }
+          [ "$GITHUB_REF_TYPE" = tag ] && [[ $TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::start this from a release's tag, not from $TAG"; exit 1; }
           until curl --fail --silent --proto '=https' "$SERVER/api/v1/repos/$REPOSITORY/releases/tags/$TAG" |
             jq --exit-status --arg zip "$ZIP" 'any(.assets[]; .name == $zip)' > /dev/null; do
             sleep 60
@@ -58,10 +54,7 @@ jobs:
           git -C source cat-file tag "refs/tags/$TAG" | grep -qx "tag $TAG" || fail "the signed tag behind $TAG has another name"
           git -C source checkout --quiet "refs/tags/$TAG"
           commit=$(git -C source rev-parse HEAD)
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            [ "$GITHUB_REF_NAME" = "$TAG" ] || fail "started from $GITHUB_REF_NAME, not from $TAG"
-            [ "$(git -C source rev-parse "$GITHUB_SHA^{commit}")" = "$commit" ] || fail "$TAG is another commit in this mirror"
-          fi
+          [ "$GITHUB_SHA" = "$commit" ] || fail "$TAG is another commit in this mirror"
           echo "COMMIT=$commit" >> "$GITHUB_ENV"
 
       - name: Check the signed release notes

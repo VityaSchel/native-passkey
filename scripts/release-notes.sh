@@ -32,7 +32,7 @@ xcode=$(git -C "$repo" show "$commit:scripts/release.sh" | sed -n 's/^readonly x
 cd "$out"
 printf '%s\nbuilt %s with Xcode %s\n' "$(shasum -a 256 "$zip")" "$commit" "$xcode" | diff "$zip.txt" - || fail "release.sh didn't make $zip from $tag"
 
-run=$(gh run list --repo "$mirror" --workflow reproduce.yml --branch "$tag" --commit "$commit" --json databaseId --jq '.[0].databaseId // empty')
+run=$(gh run list --repo "$mirror" --workflow reproduce.yml --branch "$tag" --commit "$commit" --json databaseId,conclusion --jq '[.[] | select(.conclusion != "cancelled")][0].databaseId // empty')
 [ -n "$run" ] || fail "GitHub Actions hasn't started on $tag, push it first"
 
 signed=$(gpg --local-user "$key" --digest-algo SHA512 --output - --clearsign "$zip.txt")

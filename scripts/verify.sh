@@ -9,7 +9,7 @@ readonly car="Contents/Resources/Assets.car"
 scripts=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)/scripts
 team_id=$(sed -n 's/^readonly team_id=//p' "$scripts/release.sh")
 readonly scripts team_id
-readonly zip=${1:?usage: scripts/verify.sh <release zip> [commit]}
+readonly zip=${1:?usage: scripts/verify.sh <release zip> [commit] [zip that release.sh --rebuild made elsewhere]}
 work=$(mktemp -d)
 readonly work
 trap 'rm -rf "$work"' EXIT
@@ -23,9 +23,14 @@ fail() {
 cp "$zip" "$work/published.zip"
 commit=$(git -C "$scripts" rev-parse --verify "${2:-HEAD}^{commit}")
 epoch=$(git -C "$scripts" log -1 --no-show-signature --format=%ct "$commit")
-"$scripts/release.sh" --rebuild "$commit"
+if [ -n "${3:-}" ]; then
+	cp "$3" "$work/rebuilt.zip"
+else
+	"$scripts/release.sh" --rebuild "$commit"
+	cp "$(find "$root/out" -name '*.zip')" "$work/rebuilt.zip"
+fi
 ditto -x -k "$work/published.zip" "$work/published"
-ditto -x -k "$(find "$root/out" -name '*.zip')" "$work/rebuilt"
+ditto -x -k "$work/rebuilt.zip" "$work/rebuilt"
 published="$work/published/Native Passkey.app"
 rebuilt="$work/rebuilt/Native Passkey.app"
 [ -d "$published" ] && [ ! -L "$published" ] || fail "the zip contains no Native Passkey.app"

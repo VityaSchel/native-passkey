@@ -34,6 +34,10 @@ printf '%s\nbuilt %s with Xcode %s\n' "$(shasum -a 256 "$zip")" "$commit" "$xcod
 
 run=$(gh run list --repo "$mirror" --workflow reproduce.yml --branch "$tag" --commit "$commit" --json databaseId,conclusion --jq '[.[] | select(.conclusion != "cancelled")][0].databaseId // empty')
 [ -n "$run" ] || fail "GitHub Actions hasn't started on $tag, push it first"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+gh run download "$run" --repo "$mirror" --name rebuild --dir "$work" || fail "GitHub hasn't built $tag yet: https://github.com/$mirror/actions/runs/$run"
+"$repo/scripts/verify.sh" "$zip" "$commit" "$work/$zip" || fail "GitHub built another app from $tag"
 
 signed=$(gpg --local-user "$key" --digest-algo SHA512 --output - --clearsign "$zip.txt")
 cat > "$notes" <<NOTES

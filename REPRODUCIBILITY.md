@@ -47,7 +47,7 @@ scripts/release.sh [commit or tag]
 
 It runs the tests, builds, scans for identifying data, signs, notarizes, staples and writes the zip to `releases/`. `--app-store` writes a Mac App Store `.pkg` instead, with Apple Distribution and Mac Installer Distribution certificates and a Mac App Store profile. Apple signs it again, so it can't be verified.
 
-Once the tag is pushed, `scripts/release-notes.sh <tag>` checks that `release.sh` made the zip from that tag, signs the zip's SHA-256 with GnuPG, takes the rebuild's link from GitHub with `gh`, and writes the part of the release notes below the changelog to `releases/`.
+Push the tag and wait until GitHub has built it. `scripts/release-notes.sh <tag>` then checks that `release.sh` made the zip from that tag and, with `gh`, that GitHub built the same app. Only then it signs the zip's SHA-256 with GnuPG and writes the part of the release notes below the changelog to `releases/`. GitHub waits up to 5 hours for the published release, compares its zip with the build and attests it. If you publish later, re-run its failed jobs.
 
 ## Limits
 

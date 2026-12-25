@@ -1,0 +1,88 @@
+name: rebuild
+
+# Tests and builds the branch or tag it is started from, or rebuilds a published release and compares the two. It runs in a
+# fresh macOS VM without signing keys.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Published release to rebuild and compare, such as v1.0.2 (empty tests and builds the chosen branch or tag)
+        required: false
+        type: string
+
+jobs:
+  rebuild:
+    runs-on: ["xcode", "tart"]
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: >-
+          /usr/bin/env
+          -u GITHUB_TOKEN -u FORGEJO_TOKEN
+          -u ACTIONS_RUNTIME_TOKEN
+          -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL
+          -u ACTIONS_CACHE_URL -u ACTIONS_RUNTIME_URL -u ACTIONS_RESULTS_URL
+          bash --noprofile --norc -e -o pipefail {0}
+    env:
+      RELEASE: ${{ inputs.release }}
+      SOURCE: /private/tmp/source
+    steps:
+      - name: Check out
+        run: |
+          ref="$FORGEJO_REF"
+          if [ -n "$RELEASE" ]; then
+            [[ $RELEASE =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "FATAL: $RELEASE is not a release"; exit 1; }
+            ref="refs/tags/$RELEASE"
+          fi
+          git init -q "$SOURCE"
+          cd "$SOURCE"
+          git remote add origin "$FORGEJO_SERVER_URL/$FORGEJO_REPOSITORY.git"
+          git fetch -q --depth 1 origin "$ref"
+          git checkout -q FETCH_HEAD
+          [ -n "$RELEASE" ] || [ "$(git rev-parse HEAD)" = "$FORGEJO_SHA" ] \
+            || { echo "FATAL: $ref moved since the run was queued (want $FORGEJO_SHA, got $(git rev-parse HEAD))"; exit 1; }
+          git log -1 --no-show-signature --format='%H %s'
+          sw_vers
+          xcodebuild -version
+
+      - name: Test
+        if: inputs.release == ''
+        run: |
+          cd "$SOURCE"
+          xcodebuild -project NativePasskey.xcodeproj -scheme NativePasskey -destination platform=macOS -derivedDataPath /private/tmp/test CODE_SIGNING_ALLOWED=NO test 2>&1 | tail -n 60
+
+      - name: Build
+        if: inputs.release == ''
+        run: |
+          DEVELOPER_DIR="$(xcode-select -p)"
+          export DEVELOPER_DIR
+          "$SOURCE/scripts/release.sh" --rebuild || { tail -n 60 /private/tmp/native-passkey-release/build.log; exit 1; }
+          cd /private/tmp/native-passkey-release/out
+          shasum -a 256 -- *.zip
+
+      - name: Rebuild the release and compare
+        if: inputs.release != ''
+        run: |
+          DEVELOPER_DIR="$(xcode-select -p)"
+          export DEVELOPER_DIR
+          zip="native-passkey-$RELEASE-macos.zip"
+          cd /private/tmp
+          curl --fail --silent --show-error --location --proto '=https' --remote-name \
+            "$FORGEJO_SERVER_URL/$FORGEJO_REPOSITORY/releases/download/$RELEASE/$zip"
+          shasum -a 256 "$zip"
+          if "$SOURCE/scripts/verify.sh" "$zip" > verify.log 2>&1; then
+            cat verify.log
+            exit
+          fi
+          cat verify.log
+          # Icon pixels depend on the graphics chip: an M4 and an M1 round some of them differently
+          differing="$(sed -nE 's|^[<>] .* - \./[^/]+\.app/||p' verify.log | sort -u)"
+          [ "$differing" = "$(printf '%s\n' Contents/Resources/AppIcon.icns Contents/Resources/Assets.car)" ] || exit 1
+          ditto -x -k "$zip" published
+          codesign --verify --deep --strict published/*.app
+          team="$(sed -n 's/^readonly team_id=//p' "$SOURCE/scripts/release.sh")"
+          assessment="$(spctl --assess -vv published/*.app 2>&1)" || true
+          echo "$assessment"
+          grep -qx 'source=Notarized Developer ID' <<< "$assessment"
+          grep -q "^origin=Developer ID Application: .* ($team)\$" <<< "$assessment"
+          echo "✓ $RELEASE matches this build in every file except the app icon, which this Mac can't check"
